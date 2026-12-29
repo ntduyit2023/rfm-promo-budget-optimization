@@ -1,0 +1,31 @@
+Tên đề tài: Tối ưu phân bổ ngân sách ưu đãi theo phân khúc khách hàng RFM bằng quy hoạch tuyến tính
+
+
+Tóm tắt. Doanh nghiệp bán lẻ có dữ liệu giao dịch của từng khách hàng nhưng ngân sách ưu
+đãi luôn có hạn. Phân khúc RFM được dùng nhiều để mô tả khách hàng, song kết quả thường
+dừng ở việc đặt tên nhóm mà chưa chỉ ra nên chi bao nhiêu cho nhóm nào. Bài báo đề xuất một
+quy trình nối hai bước: chấm điểm RFM để chia khách hàng thành năm nhóm, sau đó dùng quy
+hoạch tuyến tính để phân bổ ngân sách. Mô hình tách riêng khoản ưu đãi trao cho người vốn
+sẽ mua, và dùng giá bóng để đánh giá việc tăng ngân sách. Thực nghiệm trên 1.067.371 dòng
+giao dịch của bộ dữ liệu Online Retail II ước lượng tham số ở giai đoạn trước và kiểm tra ở giai
+đoạn sau. Với ngân sách bằng 2% doanh thu, phương án tối ưu cho lợi nhuận tăng thêm ...., [cao
+hơn/thấp hơn] cách chia đều ....%. Giá bóng của ngân sách là ..... Nhóm nên nhận ưu đãi nhiều
+nhất là ..... Quy trình giúp người phụ trách tiếp thị biến kết quả phân khúc thành kế hoạch chi
+tiêu có căn cứ và biết khi nào nên dừng tăng ngân sách.
+
+
+Từ khóa: RFM, phân nhóm khách hàng, quy hoạch tuyến tính, giá bóng, bán lẻ trực tuyến.
+
+
+Optimal allocation of promotion budgets across RFM customer segments using linear
+programming
+Abstract. Retailers hold transaction data for every customer, but promotion budgets are limited.
+RFM segmentation is widely used to describe customers, yet it often stops at naming segments
+without saying how much to spend on each. We propose a procedure that links RFM scoring into
+five segments with a linear program that allocates the budget. The model isolates the discount
+given to customers who would have bought anyway and uses shadow prices to judge budget
+increases. Using 1,067,371 transaction lines of the public Online Retail II data, parameters are
+estimated in one period and checked in a later one. With a budget of 2% of revenue, the optimal
+plan yields an incremental profit of ...., ....% different from an equal split. The shadow price of
+the budget is ...., and the segment that should receive most incentives is ..... The procedure turns
+segmentation into a justified spending plan and shows when to stop raising the budget.

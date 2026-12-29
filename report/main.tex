@@ -1,0 +1,388 @@
+% Bai bao nhom - bien dich bang XeLaTeX (chay 2 lan)
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\usepackage{babel}
+\babelprovide[main,import]{vietnamese}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,xcolor,enumitem,float,caption,graphicx,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[most]{tcolorbox}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}\def\UrlBreaks{\do\/\do-\do.\do\_}
+\definecolor{UBBlue}{RGB}{83,121,170}\definecolor{UBRed}{RGB}{200,40,50}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep,leftmargin=1.6em}\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\parskip}{3pt}\renewcommand{\arraystretch}{1.12}\setlength{\emergencystretch}{3em}
+\usepackage{amsthm}
+\linespread{1.08}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.8}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.75}
+% Cho mau do "...." la so lieu hoac nhan dinh phai dien sau khi chay thuc nghiem
+\newcommand{\so}{\textcolor{UBRed}{\textbf{....}}}
+\newcommand{\dien}[1]{\textcolor{UBRed}{[#1]}}
+\newcommand{\hinh}[1]{\textcolor{UBRed}{\textbf{....}\\[1mm]Hình cần vẽ sau khi chạy: #1}}
+\newtheoremstyle{vn}{4pt}{4pt}{\itshape}{}{\bfseries}{.}{ }{}
+\theoremstyle{vn}\newtheorem{menhde}{Mệnh đề}
+\newcounter{tt}
+\newenvironment{thuattoan}[1]{\refstepcounter{tt}\par\medskip\noindent\begin{minipage}{\linewidth}\hrule height .8pt\vspace{3pt}\noindent\textbf{Thuật toán \thett.} #1\par\vspace{3pt}\hrule\vspace{3pt}\small}{\vspace{3pt}\hrule\end{minipage}\par\medskip}
+\AtBeginDocument{\renewcommand{\refname}{Tài liệu tham khảo}}
+\begin{document}
+\begin{center}{\Large\bfseries Tối ưu phân bổ ngân sách ưu đãi theo phân khúc khách hàng RFM bằng quy hoạch tuyến tính\par}\vspace{2mm}Dương~Chí~An, Nguyễn~Trường~Duy, Nguyễn~Thế~Hiển, Châu~Quốc~Thắng, Đoàn~Thế~Thuần, Lâm~Thanh~Toản\\[1mm]
+\textit{Khoa Công nghệ thông tin, Trường Đại học Kỹ thuật -- Công nghệ Cần Thơ}\\
+Tác giả liên hệ: Lâm Thanh Toản (lttoan@ctuet.edu.vn)\end{center}
+\noindent\textbf{Tóm tắt.} Doanh nghiệp bán lẻ có dữ liệu giao dịch của từng khách hàng nhưng ngân sách ưu đãi luôn có hạn. Phân khúc RFM được dùng nhiều để mô tả khách hàng, song kết quả thường dừng ở việc đặt tên nhóm mà chưa chỉ ra nên chi bao nhiêu cho nhóm nào. Bài báo đề xuất một quy trình nối hai bước: chấm điểm RFM để chia khách hàng thành năm nhóm, sau đó dùng quy hoạch tuyến tính để phân bổ ngân sách. Mô hình tách riêng khoản ưu đãi trao cho người vốn sẽ mua, và dùng giá bóng để đánh giá việc tăng ngân sách. Thực nghiệm trên 1.067.371 dòng giao dịch của bộ dữ liệu Online Retail II ước lượng tham số ở giai đoạn trước và kiểm tra ở giai đoạn sau. Với ngân sách bằng 2\% doanh thu, phương án tối ưu cho lợi nhuận tăng thêm \so{}, \dien{cao hơn/thấp hơn} cách chia đều \so{}\%. Giá bóng của ngân sách là \so{}. Nhóm nên nhận ưu đãi nhiều nhất là \so{}. Quy trình giúp người phụ trách tiếp thị biến kết quả phân khúc thành kế hoạch chi tiêu có căn cứ và biết khi nào nên dừng tăng ngân sách.\par\smallskip\noindent\textbf{Từ khóa:} RFM, phân nhóm khách hàng, quy hoạch tuyến tính, giá bóng, bán lẻ trực tuyến.
+
+\medskip\noindent\textbf{Optimal allocation of promotion budgets across RFM customer segments using linear programming}\par\noindent\textbf{Abstract.} Retailers hold transaction data for every customer, but promotion budgets are limited. RFM segmentation is widely used to describe customers, yet it often stops at naming segments without saying how much to spend on each. We propose a procedure that links RFM scoring into five segments with a linear program that allocates the budget. The model isolates the discount given to customers who would have bought anyway and uses shadow prices to judge budget increases. Using 1,067,371 transaction lines of the public Online Retail II data, parameters are estimated in one period and checked in a later one. With a budget of 2\% of revenue, the optimal plan yields an incremental profit of \so{}, \so{}\% different from an equal split. The shadow price of the budget is \so{}, and the segment that should receive most incentives is \so{}. The procedure turns segmentation into a justified spending plan and shows when to stop raising the budget.
+
+\section{Giới thiệu}
+Ưu đãi là công cụ quen thuộc để giữ khách hàng và tăng doanh thu trong bán lẻ trực tuyến. Công cụ này có chi phí thật: mỗi phiếu giảm giá làm giảm biên lợi nhuận, và ngân sách dành cho ưu đãi luôn có hạn. Vì vậy, hiệu quả của chương trình phụ thuộc nhiều vào việc chọn ai nhận ưu đãi và nhận ở mức nào.
+
+Bài toán của người phụ trách tiếp thị là phân bổ một ngân sách cho trước. Đầu vào là lịch sử giao dịch của từng khách hàng, các mức ưu đãi có thể dùng và tổng ngân sách. Đầu ra là số khách hàng của từng nhóm nhận từng mức. Gửi cùng một phiếu giảm giá cho mọi khách hàng làm giảm biên lợi nhuận ở nhóm vốn vẫn mua, đồng thời không đủ hấp dẫn với nhóm sắp rời bỏ.
+
+Hướng tiếp cận phổ biến là phân khúc theo RFM, tức là mô tả khách hàng bằng thời gian từ lần mua gần nhất (Recency), số lần mua (Frequency) và số tiền đã chi (Monetary). Chen và cộng sự~\cite{chen} áp dụng hướng này cho một cửa hàng trực tuyến tại Anh, nơi cung cấp chính bộ dữ liệu được dùng trong bài. Các nghiên cứu gần đây mở rộng số biến~\cite{ho} hoặc thay cách chấm điểm bằng phân cụm~\cite{kumar}. Hướng thứ hai nối RFM với giá trị vòng đời khách hàng~\cite{fader}.
+
+Các hướng này còn ba hạn chế khi dùng để chi tiền. Phần khuyến nghị thường được viết bằng lời, ví dụ “chăm sóc nhóm khách hàng trung thành”, mà không có số tiền và số người. Khoản ưu đãi trao cho người vốn sẽ mua ít khi được tách riêng. Độ ổn định của nhóm trên giai đoạn sau cũng ít được kiểm tra, trong khi quyết định hôm nay chỉ có tác dụng ở kỳ tới.
+
+Khoảng trống được xác định là thiếu mối nối định lượng giữa phân khúc khách hàng và quyết định ngân sách. Ý tưởng của bài báo là xem mỗi nhóm RFM như một hoạt động trong bài toán phân bổ nguồn lực. Mỗi cặp nhóm và mức ưu đãi có một lợi nhuận tăng thêm và một chi phí kỳ vọng, còn ngân sách là ràng buộc chung.
+
+Bài báo đề xuất quy trình gồm chấm điểm RFM, ước lượng tham số theo nhóm, quy hoạch tuyến tính và phân tích giá bóng. Ba câu hỏi nghiên cứu là:
+\begin{itemize}
+\item \textbf{CH1.} Các nhóm RFM có tỷ lệ mua lại khác nhau rõ rệt và giữ được đặc điểm ở giai đoạn sau hay không?
+\item \textbf{CH2.} Quy hoạch tuyến tính mang lại lợi nhuận kỳ vọng cao hơn bao nhiêu so với các cách chia ngân sách thông dụng?
+\item \textbf{CH3.} Có nên tăng ngân sách, và phương án phân bổ có đổi khi hiệu quả ưu đãi khác dự kiến hay không?
+\end{itemize}
+
+Các đóng góp chính của bài báo gồm:
+\begin{itemize}
+\item \textbf{Về nhận thức khoa học:} vai trò của khoản ưu đãi trao cho người vốn sẽ mua trong việc chọn nhóm khách hàng.
+\item \textbf{Về phương pháp:} quy trình nối phân khúc RFM với quy hoạch tuyến tính và giá bóng của ngân sách.
+\item \textbf{Về thực nghiệm:} kiểm tra độ ổn định của nhóm RFM và của phương án phân bổ trên giai đoạn sau.
+\end{itemize}
+
+Mục 2 trình bày các nghiên cứu liên quan. Mục 3 trình bày phương pháp. Mục 4 trình bày thực nghiệm, kết quả và thảo luận. Mục 5 kết luận.
+
+\section{Nghiên cứu liên quan}
+\subsection{Hướng nghiên cứu nền tảng}
+Fader và cộng sự~\cite{fader} nối RFM với giá trị vòng đời khách hàng thông qua các đường đồng giá trị, cho thấy cùng một mức giá trị có thể ứng với nhiều tổ hợp R và F khác nhau. Kết quả này là cơ sở để dùng RFM như một mô tả ngắn gọn về giá trị tương lai của khách hàng.
+
+Về phía ra quyết định, quy hoạch tuyến tính là công cụ chuẩn cho bài toán phân bổ nguồn lực có hạn~\cite{tulett}. Trong hệ trợ giúp quyết định hướng mô hình, người dùng thay đổi tham số và xem lại lời giải~\cite{power}. Hai nền tảng này lâu nay được trình bày tách rời trong bài toán ưu đãi: một bên mô tả khách hàng, một bên phân bổ nguồn lực.
+
+\subsection{Các hướng tiếp cận hiện tại}
+\textbf{Phân khúc bằng luật và điểm số.} Chen và cộng sự~\cite{chen} phân khúc khách hàng của một nhà bán lẻ trực tuyến theo RFM và gắn từng nhóm với gợi ý tiếp thị. Ho và cộng sự~\cite{ho} mở rộng RFM cho bán lẻ, bổ sung yếu tố và phân tích theo nhóm khách hàng cùng thời điểm gia nhập, kèm khuyến nghị cho từng nhóm. Hướng này dễ hiểu và gần với thực tế cửa hàng.
+
+\textbf{Phân khúc bằng phân cụm.} Kumar~\cite{kumar} kết hợp RFM với thuật toán phân cụm để tìm nhóm khách hàng. Ranh giới nhóm do dữ liệu quyết định. Đổi lại, ranh giới thay đổi khi chạy lại trên dữ liệu mới, nên khó theo dõi một nhóm qua nhiều kỳ.
+
+\textbf{Mô hình hóa giá trị khách hàng.} Hướng này, tiêu biểu là Fader và cộng sự~\cite{fader}, ước lượng giá trị tương lai của từng khách hàng. Kết quả cho biết khách hàng nào quan trọng, nhưng khách hàng quan trọng chưa chắc là người nên nhận ưu đãi, vì họ có thể vẫn mua khi không có ưu đãi.
+
+\subsection{Các phương pháp gần nhất với nghiên cứu đề xuất}
+Bảng \ref{gan} phân tích ba công trình gần nhất.
+
+\begin{table}[!htbp]\centering\caption{Phân tích các công trình gần nhất}\label{gan}\small
+\noindent\begin{tabularx}{\linewidth}{L{23mm}YYYY}\toprule
+\textbf{Công trình} & \textbf{Bài toán và cách giải quyết} & \textbf{Ưu điểm} & \textbf{Phần còn để ngỏ} & \textbf{Khác biệt của bài báo}\\\midrule
+Chen và cộng sự~\cite{chen} & Phân khúc khách hàng bán lẻ trực tuyến bằng RFM và khai phá dữ liệu & Dữ liệu thật, nhóm dễ hiểu & Chưa có mô hình phân bổ ngân sách & Nhóm là đầu vào của quy hoạch tuyến tính\\
+Ho và cộng sự~\cite{ho} & Mở rộng RFM, phân tích theo thời điểm gia nhập & Khuyến nghị riêng cho từng nhóm & Khuyến nghị định tính & Khuyến nghị là số khách và số tiền\\
+Fader và cộng sự~\cite{fader} & Nối RFM với giá trị vòng đời & Có cơ sở xác suất & Không xét mức ưu đãi và ngân sách & Xét phần tăng thêm nhờ ưu đãi\\
+\bottomrule\end{tabularx}
+\end{table}
+
+
+\subsection{Tổng hợp khoảng trống nghiên cứu}
+Các nghiên cứu trước cho thấy RFM mô tả khách hàng tốt và dễ dùng. Ba điểm còn cần làm rõ. Một là nhóm RFM có giữ được tỷ lệ mua lại ở giai đoạn sau hay không. Hai là phân bổ tối ưu hơn các cách chia ngân sách thông dụng bao nhiêu. Ba là ngân sách bao nhiêu là đủ. Mục 3 xây dựng phương pháp để trả lời ba điểm này.
+
+\section{Phương pháp đề xuất}
+\subsection{Phát biểu bài toán}
+Cho tập khách hàng đã có giao dịch trước thời điểm $T_0$, tập mức ưu đãi $j$ và ngân sách $B$. Cần chia khách hàng thành các nhóm $s$ và xác định số khách hàng $x_{sj}\ge0$ của nhóm $s$ nhận mức $j$ để tổng lợi nhuận tăng thêm kỳ vọng lớn nhất. Hai ràng buộc là số người nhận ưu đãi của mỗi nhóm không vượt quá quy mô nhóm và tổng chi phí kỳ vọng không vượt quá ngân sách.
+
+\begin{table}[!htbp]\centering\caption{Ký hiệu dùng trong bài}\label{kh}\small
+\noindent\begin{tabularx}{\linewidth}{L{26mm}YL{26mm}Y}\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Ký hiệu} & \textbf{Ý nghĩa}\\\midrule
+$n_s$ & Số khách hàng của nhóm $s$ & $q_s$ & Xác suất mua khi không có ưu đãi\\
+$v_s$ & Lợi nhuận gộp khi khách có mua & $u_{sj}$ & Mức tăng xác suất mua nhờ mức $j$\\
+$d_j$ & Giá trị ưu đãi mức $j$ & $a$ & Chi phí gửi một thông điệp\\
+$g_{sj}$ & Lợi nhuận tăng thêm của một khách & $h_{sj}$ & Chi phí kỳ vọng của một khách\\
+$x_{sj}$ & Số khách nhóm $s$ nhận mức $j$ & $B$, $\lambda$ & Ngân sách và giá bóng của ngân sách\\
+\bottomrule\end{tabularx}
+\end{table}
+
+
+\subsection{Cơ sở lý thuyết và động lực đề xuất}
+Lợi nhuận tăng thêm của một ưu đãi là hiệu giữa lợi nhuận kỳ vọng khi có và khi không có ưu đãi:
+\begin{equation}g_{sj}=(q_s+u_{sj})(v_s-d_j)-q_sv_s-a=\underbrace{u_{sj}(v_s-d_j)}_{\text{lợi ích từ người mua thêm}}-\underbrace{q_s\,d_j}_{\text{ưu đãi cho người vốn sẽ mua}}-a.\end{equation}
+Cách viết này cho thấy nhóm có $q_s$ cao chịu khoản chi $q_sd_j$ lớn. Vì vậy, nhóm trung thành có thể là nhóm không nên giảm giá. Lập luận này là động lực để đưa cả hai thành phần vào mô hình thay vì chọn nhóm theo giá trị.
+
+Bài báo đặt ba giả thuyết:
+\begin{itemize}
+\item \textbf{H1.} Thứ tự của năm nhóm theo tỷ lệ mua lại được giữ nguyên ở giai đoạn sau.
+\item \textbf{H2.} Phương án quy hoạch tuyến tính có lợi nhuận tăng thêm cao hơn các cách chia theo quy tắc ở cả ba mức ngân sách.
+\item \textbf{H3.} Giá bóng của ngân sách không tăng khi ngân sách tăng.
+\end{itemize}
+
+\subsection{Kiến trúc tổng thể}
+Hình \ref{qt} mô tả quy trình từ dữ liệu giao dịch đến phương án phân bổ. Các bước đầu mô tả khách hàng, các bước sau ra quyết định. Kết quả what-if được đưa lại cho người phụ trách tiếp thị để chọn ngân sách.
+
+\begin{figure}[!htbp]\centering\begin{tikzpicture}[node distance=5mm,every node/.style={draw=UBBlue,rounded corners=2pt,fill=UBBlue!7,align=center,font=\footnotesize,text width=25mm,minimum height=13mm}]
+\node(n0){Giao dịch đã làm sạch};
+\node(n1)[right=of n0]{Điểm RFM};
+\node(n2)[right=of n1]{Năm nhóm khách};
+\node(n3)[right=of n2]{Quy hoạch tuyến tính};
+\node(n4)[right=of n3]{Giá bóng và what-if};
+\draw[-{Stealth},UBBlue,thick](n0)--(n1);\draw[-{Stealth},UBBlue,thick](n1)--(n2);\draw[-{Stealth},UBBlue,thick](n2)--(n3);\draw[-{Stealth},UBBlue,thick](n3)--(n4);\end{tikzpicture}\caption{Từ giao dịch đến phương án phân bổ}\label{qt}\end{figure}
+
+
+\subsection{Các thành phần của phương pháp}
+\subsubsection{Chấm điểm và phân nhóm RFM}
+Tại thời điểm chốt $T_0$, khách hàng có $R$ là số ngày từ lần mua cuối, $F$ là số hóa đơn khác nhau và $M$ là tổng tiền sau khi trừ hàng trả. Mỗi yếu tố được chấm 1--3 điểm.
+
+\begin{table}[!htbp]\centering\caption{Thang điểm RFM}\label{thang}\small
+\noindent\begin{tabularx}{\linewidth}{L{30mm}CCC}\toprule
+\textbf{Yếu tố} & \textbf{3 điểm} & \textbf{2 điểm} & \textbf{1 điểm}\\\midrule
+R & Dưới 30 ngày & 30--90 ngày & Trên 90 ngày\\
+F & Từ phân vị 67\% & Phân vị 33--67\% & Dưới phân vị 33\%\\
+M & Từ phân vị 67\% & Phân vị 33--67\% & Dưới phân vị 33\%\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Mẫu điểm được gộp thành năm nhóm bằng luật NẾU -- THÌ, xét theo thứ tự: R=3 và F=3 là \textit{trung thành}; R=1 và (F=3 hoặc M=3) là \textit{có nguy cơ rời bỏ}; R=3 và F=1 là \textit{mới}; R=1 và F=1 là \textit{không ưu tiên}; còn lại là \textit{bình thường}. Bảng quyết định 27 tổ hợp được lập để kiểm tra không có tổ hợp thiếu hoặc mâu thuẫn.
+
+Vai trò của thành phần này là giảm hàng nghìn khách hàng thành năm hoạt động để mô hình phân bổ đủ nhỏ và dễ giải thích.
+\subsubsection{Ước lượng tham số theo nhóm}
+Đầu vào là nhóm tại $T_0$ và giao dịch 90 ngày sau đó. Tỷ lệ mua lại $q_s$ là tỷ lệ khách hàng của nhóm có mua trong 90 ngày, còn $v_s$ là lợi nhuận gộp bình quân của những người có mua. Dữ liệu không ghi ai nhận ưu đãi nên $u_{sj}$ phải giả định. Bài báo dùng dạng
+\begin{equation}u_{sj}=\kappa_j\,q_s(1-q_s),\end{equation}
+cho mức tăng lớn nhất ở nhóm còn phân vân và gần bằng 0 ở nhóm gần như chắc chắn mua hoặc không mua.
+\subsubsection{Mô hình phân bổ ngân sách}
+Chi phí kỳ vọng cho một khách hàng là $h_{sj}=(q_s+u_{sj})d_j+a$. Bài toán quy hoạch tuyến tính là
+\begin{equation}\max\sum_{s,j}g_{sj}x_{sj}\quad\text{với}\quad \sum_{j}x_{sj}\le n_s\ \ \forall s,\qquad \sum_{s,j}h_{sj}x_{sj}\le B.\end{equation}
+\subsubsection{Phân tích giá bóng và what-if}
+Mô hình giải được bằng Excel Solver với phương pháp Simplex LP. Giá bóng của ngân sách cho biết thêm một đồng ngân sách làm lợi nhuận kỳ vọng tăng bao nhiêu. Nếu giá bóng lớn hơn 0, tăng ngân sách còn có lợi; nếu bằng 0, ngân sách đã dư.
+
+\subsection{Hàm mục tiêu và tối ưu hóa}
+Hàm mục tiêu là tổng lợi nhuận tăng thêm, không phải tổng doanh thu, để không thưởng cho các giao dịch vốn đã có. Vì mọi hệ số đều cố định khi biết nhóm, bài toán là tuyến tính và được giải bằng phương pháp đơn hình.
+\begin{thuattoan}{Phân bổ ngân sách ưu đãi theo nhóm RFM}\begin{enumerate}[label=\arabic*:,leftmargin=2em]\item Làm sạch giao dịch, tính $R$, $F$, $M$ của từng khách hàng tại $T_0$.\item Chấm điểm 1--3 và gán khách hàng vào năm nhóm bằng bảng quyết định.\item Ước lượng $n_s$, $q_s$, $v_s$ từ giai đoạn ước lượng.\item Tính $u_{sj}$, $g_{sj}$, $h_{sj}$ cho mọi nhóm và mức ưu đãi.\item Loại các cặp có $g_{sj}\le0$.\item Giải bài toán quy hoạch tuyến tính với ngân sách $B$.\item Đọc $x_{sj}$ và giá bóng $\lambda$.\item Lặp lại với các mức $B$ và $\kappa_j$ khác, lập bảng hối tiếc và trình người quyết định.\end{enumerate}\end{thuattoan}
+\subsection{Phân tích lý thuyết và độ phức tạp}
+\begin{menhde}Với dạng $u_{sj}=\kappa_jq_s(1-q_s)$ và $a=0$, ưu đãi mức $j$ có lợi cho nhóm $s$ khi và chỉ khi $\kappa_j(1-q_s)(v_s-d_j)>d_j$.\end{menhde}
+\noindent\textit{Chứng minh.} Thay $u_{sj}$ vào $g_{sj}$ được $g_{sj}=q_s\,[\kappa_j(1-q_s)(v_s-d_j)-d_j]$. Vì $q_s>0$, dấu của $g_{sj}$ là dấu của biểu thức trong ngoặc.~$\square$\par
+Điều kiện này khó thỏa hơn khi $q_s$ lớn. Như vậy, với cùng $v_s$, nhóm có tỷ lệ mua lại càng cao càng ít đáng nhận ưu đãi.
+\begin{menhde}Lợi nhuận tối ưu $Z(B)$ là hàm không giảm và lõm theo ngân sách. Do đó giá bóng không tăng khi ngân sách tăng.\end{menhde}
+\noindent\textit{Chứng minh.} Tăng $B$ chỉ nới rộng miền chấp nhận được nên $Z$ không giảm. Nếu $x^1$ và $x^2$ là lời giải tối ưu ứng với $B_1$ và $B_2$ thì $\theta x^1+(1-\theta)x^2$ chấp nhận được với ngân sách $\theta B_1+(1-\theta)B_2$ và có giá trị $\theta Z(B_1)+(1-\theta)Z(B_2)$. Vì vậy $Z$ lõm, và độ dốc của $Z$, tức giá bóng, không tăng.~$\square$\par
+Tính RFM cần một lượt quét và một lần sắp xếp trên $N$ dòng giao dịch, tức $O(N\log N)$. Bài toán quy hoạch tuyến tính chỉ có 15 biến và 6 ràng buộc với năm nhóm và ba mức ưu đãi, không phụ thuộc vào số khách hàng. Nhờ đó, người dùng có thể giải lại nhiều lần trên bảng tính.
+
+\section{Thực nghiệm, kết quả và thảo luận}
+\subsection{Thiết lập thực nghiệm}
+\subsubsection{Dữ liệu}
+Bộ dữ liệu Online Retail II~\cite{d3} chứa giao dịch của một nhà bán lẻ trực tuyến tại Anh từ tháng 12/2009 đến tháng 12/2011, gồm 1.067.371 dòng và 8 biến. Mỗi dòng là một mặt hàng trong hóa đơn; mã hóa đơn bắt đầu bằng chữ “C” là hóa đơn hủy.
+\subsubsection{Làm sạch và quy trình đánh giá}
+\begin{itemize}
+\item Bỏ dòng không có mã khách hàng vì không tính được RFM; báo cáo tỷ lệ bị bỏ.
+\item Bỏ dòng trùng hoàn toàn và dòng có đơn giá không dương.
+\item Hóa đơn hủy được trừ vào $M$ nhưng không tính vào $F$.
+\item Bỏ các mã không phải hàng hóa như phí bưu điện và điều chỉnh thủ công.
+\end{itemize}
+
+Hồ sơ chất lượng dữ liệu (tỷ lệ thiếu, trùng, bất thường) được lập trước và sau khi làm sạch, kèm tác động của từng bước lên doanh thu.
+
+\begin{table}[!htbp]\centering\caption{Các mốc thời gian}\small
+\noindent\begin{tabularx}{\linewidth}{L{36mm}YY}\toprule
+\textbf{Giai đoạn} & \textbf{Khoảng thời gian} & \textbf{Mục đích}\\\midrule
+Quan sát 1 & 12/2009--11/2010 & Tính RFM tại $T_0$ thứ nhất\\
+Ước lượng & 90 ngày sau đó & Ước lượng $q_s$ và $v_s$\\
+Quan sát 2 & 9/2010--8/2011 & Tính RFM tại $T_0$ thứ hai, gán phân khúc\\
+Kiểm tra & 90 ngày sau đó & Đối chiếu $q_s$, $v_s$ dự kiến với thực tế\\
+\bottomrule\end{tabularx}
+\end{table}
+
+
+Việc tách giai đoạn ước lượng và giai đoạn kiểm tra bảo đảm tham số không được tính từ chính dữ liệu dùng để đánh giá.
+\subsubsection{Phương pháp đối sánh}
+\begin{itemize}
+\item \textbf{Chia đều:} một mức ưu đãi cho mọi khách hàng đến khi hết ngân sách.
+\item \textbf{Ưu tiên nhóm trung thành.}
+\item \textbf{Ưu tiên nhóm có nguy cơ rời bỏ.}
+\item \textbf{Quy hoạch tuyến tính:} mô hình đề xuất.
+\end{itemize}
+\subsubsection{Tham số, độ đo và môi trường cài đặt}
+Các mức ưu đãi $d_j$ bằng 5\%, 10\% và 15\% giá trị đơn trung bình, ứng với $\kappa_j\in\{0{,}2;0{,}4;0{,}6\}$. Biên lợi nhuận gộp giả định 30\%, chi phí gửi thông điệp $a=$ \so{}. Phân tích what-if nhân $\kappa_j$ với 0,5 và 1,5. Ba mức ngân sách bằng 1\%, 2\% và 4\% doanh thu của giai đoạn ước lượng.
+
+Sai lệch giữa $q_s$ dự kiến và thực tế đo bằng MAE. Lợi nhuận tăng thêm được tính lại với $q_s,v_s$ của giai đoạn kiểm tra. Khi chưa biết $\kappa_j$ thật, ba mức của $\kappa_j$ được xem là ba kết cục trong bảng kết quả, và phương án được chọn thêm theo tiêu chuẩn hối tiếc nhỏ nhất.
+
+
+
+Chương trình được viết bằng Python; bài toán quy hoạch tuyến tính được giải bằng cả Python và Excel Solver. Trước khi chạy trên dữ liệu thật, từng công thức được kiểm chứng bằng ví dụ nhỏ tính tay và đối chiếu với bảng tính Excel; hai kết quả phải trùng nhau đến bốn chữ số thập phân. Mọi hạt giống ngẫu nhiên được ghi lại để chạy lại được. Thực nghiệm chạy trên máy có CPU \so{}, bộ nhớ \so{} GB, hệ điều hành \so{} và Python phiên bản \so{}. Hai lời giải phải cho cùng giá trị mục tiêu.
+\subsubsection{Phương pháp thống kê}
+Độ bất định của tỷ lệ mua lại được mô tả bằng khoảng tin cậy 95\% của tỷ lệ, $q_s\pm1{,}96\sqrt{q_s(1-q_s)/n_s}$. Độ bất định của phương án được đánh giá bằng mô phỏng Monte Carlo 1.000 lần: mỗi lần sinh $q_s$ từ phân phối chuẩn có trung bình và sai số chuẩn trên, sinh hệ số nhân của $\kappa_j$ đều trong khoảng 0,5 đến 1,5, rồi tính lại lợi nhuận của từng phương án. Báo cáo gồm chênh lệch trung bình, khoảng chứa 95\% số lần chạy và tỷ lệ lần chạy mà phương án đề xuất tốt hơn.
+
+\subsection{So sánh hiệu quả tổng thể}
+Bảng \ref{tong} trả lời CH2 bằng lợi nhuận tăng thêm của bốn phương án.
+
+\begin{table}[!htbp]\centering\caption{Lợi nhuận tăng thêm kỳ vọng theo ngân sách}\label{tong}\small
+\noindent\begin{tabularx}{\linewidth}{L{55mm}CCC}\toprule
+\textbf{Phương án} & \textbf{B=1\%} & \textbf{B=2\%} & \textbf{B=4\%}\\\midrule
+Chia đều & \so{} & \so{} & \so{}\\
+Ưu tiên trung thành & \so{} & \so{} & \so{}\\
+Ưu tiên nguy cơ rời bỏ & \so{} & \so{} & \so{}\\
+Quy hoạch tuyến tính & \so{} & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Với $B=2\%$, quy hoạch tuyến tính đạt \so{}, so với \so{} của cách chia đều, tức \dien{cao hơn/thấp hơn} \so{}\%. Trên cùng tham số, lời giải tối ưu không thể thấp hơn ba phương án còn lại, vì cả ba đều là lời giải chấp nhận được. Do đó phép so sánh có ý nghĩa là phép so sánh trên giai đoạn kiểm tra, với $q_s$ và $v_s$ mới. Khi đó lợi thế còn \so{}\%. Cách ưu tiên nhóm trung thành cho kết quả \so{}, phản ánh khoản ưu đãi trao cho người vốn sẽ mua.
+
+\begin{table}[!htbp]\centering\caption{Số khách nhận ưu đãi theo lời giải tối ưu, B=2\%}\label{lg}\small
+\noindent\begin{tabularx}{\linewidth}{L{55mm}CCC}\toprule
+\textbf{Nhóm} & \textbf{Mức 5\%} & \textbf{Mức 10\%} & \textbf{Mức 15\%}\\\midrule
+Trung thành & \so{} & \so{} & \so{}\\
+Nguy cơ rời bỏ & \so{} & \so{} & \so{}\\
+Mới & \so{} & \so{} & \so{}\\
+Bình thường & \so{} & \so{} & \so{}\\
+Không ưu tiên & \so{} & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Bảng \ref{lg} cho thấy nhóm nhận nhiều ưu đãi nhất là \so{} ở mức \so{}\%. Nhóm \so{} không nhận ưu đãi vì $g_{sj}\le0$ ở cả ba mức. Theo Mệnh đề 1, nguyên nhân là \dien{tỷ lệ mua lại cao/giá trị đơn thấp}.
+
+\subsection{Kiểm chứng giả thuyết nghiên cứu}
+Bảng \ref{nhom} trả lời CH1 bằng cách so tỷ lệ mua lại dự kiến với thực tế.
+
+\begin{table}[!htbp]\centering\caption{Năm nhóm khách hàng}\label{nhom}\small
+\noindent\begin{tabularx}{\linewidth}{L{44mm}CCCC}\toprule
+\textbf{Nhóm} & \textbf{Số khách} & \textbf{Tỷ trọng doanh thu} & \textbf{$q_s$ dự kiến} & \textbf{$q_s$ thực tế}\\\midrule
+Trung thành & \so{} & \so{} & \so{} & \so{}\\
+Nguy cơ rời bỏ & \so{} & \so{} & \so{} & \so{}\\
+Mới & \so{} & \so{} & \so{} & \so{}\\
+Bình thường & \so{} & \so{} & \so{} & \so{}\\
+Không ưu tiên & \so{} & \so{} & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Sai số tuyệt đối trung bình của $q_s$ là \so{}. Nhóm ổn định nhất là \so{} và nhóm thay đổi nhiều nhất là \so{}. Thứ tự các nhóm theo tỷ lệ mua lại ở hai giai đoạn \dien{giống nhau/khác nhau}. Nhóm trung thành chiếm \so{}\% số khách nhưng \so{}\% doanh thu. Giai đoạn ước lượng và giai đoạn kiểm tra rơi vào hai thời điểm khác nhau trong năm, nên một phần sai lệch có thể do mùa vụ chứ không do khách hàng đổi hành vi.
+
+\begin{table}[!htbp]\centering\caption{Kết quả kiểm chứng các giả thuyết}\label{gt}\small
+\noindent\begin{tabularx}{\linewidth}{L{16mm}YYC}\toprule
+\textbf{Giả thuyết} & \textbf{Đại lượng kiểm tra} & \textbf{Kết quả đo được} & \textbf{Kết luận}\\\midrule
+H1 & Số cặp nhóm giữ nguyên thứ tự theo $q_s$ & \so{} trên 10 cặp & \dien{ủng hộ/bác bỏ}\\
+H2 & Số mức ngân sách mà quy hoạch tuyến tính tốt nhất trên giai đoạn kiểm tra & \so{} trên 3 mức & \dien{ủng hộ/bác bỏ}\\
+H3 & Giá bóng ở $B$ bằng 1\%, 2\%, 4\% & \so{}; \so{}; \so{} & \dien{ủng hộ/bác bỏ}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+
+\subsection{Phân tích đóng góp của các thành phần}
+
+\begin{table}[!htbp]\centering\caption{Lợi nhuận tăng thêm trên giai đoạn kiểm tra khi bỏ từng thành phần, $B=2\%$}\label{bo}\small
+\noindent\begin{tabularx}{\linewidth}{L{55mm}CC}\toprule
+\textbf{Biến thể} & \textbf{Lợi nhuận tăng thêm} & \textbf{Thay đổi (\%)}\\\midrule
+Quy trình đầy đủ & \so{} & \so{}\\
+Bỏ phân nhóm, mọi khách dùng chung $q$ và $v$ & \so{} & \so{}\\
+Bỏ khoản ưu đãi cho người vốn sẽ mua khỏi hàm mục tiêu & \so{} & \so{}\\
+Chỉ dùng một mức ưu đãi 10\% & \so{} & \so{}\\
+Thay năm nhóm bằng ba nhóm theo điểm M & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Bảng \ref{bo} cho biết giá trị của từng thành phần. Bỏ phân nhóm làm lợi nhuận thay đổi \so{}\%, đây là giá trị của RFM. Bỏ khoản ưu đãi cho người vốn sẽ mua khỏi hàm mục tiêu làm mô hình đánh giá quá cao nhóm có $q_s$ lớn và dồn ngân sách sang nhóm này; lợi nhuận thật thay đổi \so{}\%. Chỉ dùng một mức ưu đãi làm mất \so{}\%, cho biết việc có nhiều mức \dien{quan trọng/ít quan trọng}. Thành phần đóng góp lớn nhất là \so{}.
+
+\subsection{Phân tích độ nhạy tham số}
+Bảng \ref{gb} trả lời CH3 theo ngân sách và theo hiệu quả ưu đãi.
+
+\begin{table}[!htbp]\centering\caption{Giá bóng của ngân sách}\label{gb}\small
+\noindent\begin{tabularx}{\linewidth}{L{55mm}CCC}\toprule
+\textbf{Ngân sách} & \textbf{$\kappa\times0{,}5$} & \textbf{Cơ sở} & \textbf{$\kappa\times1{,}5$}\\\midrule
+1\% & \so{} & \so{} & \so{}\\
+2\% & \so{} & \so{} & \so{}\\
+4\% & \so{} & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Ở kịch bản cơ sở, giá bóng giảm từ \so{} khi $B=1\%$ xuống \so{} khi $B=4\%$. Giá bóng \so{} nghĩa là thêm một đồng ngân sách mang lại \so{} đồng lợi nhuận tăng thêm sau khi đã trừ chi phí ưu đãi. Ở mức $B=$ \so{}, giá bóng bằng 0, tức ngân sách đã dư và không nên tăng tiếp. Khi hiệu quả ưu đãi chỉ bằng một nửa dự kiến, giá bóng còn \so{} và ngân sách hợp lý giảm xuống \so{}.
+
+Vì $\kappa_j$ thật chưa biết, Bảng \ref{ht} xem ba mức hiệu quả là ba kết cục và tính hối tiếc.
+
+\begin{table}[!htbp]\centering\caption{Hối tiếc của từng phương án, B=2\%}\label{ht}\small
+\noindent\begin{tabularx}{\linewidth}{L{44mm}CCCC}\toprule
+\textbf{Phương án} & \textbf{$\kappa\times0{,}5$} & \textbf{Cơ sở} & \textbf{$\kappa\times1{,}5$} & \textbf{Hối tiếc lớn nhất}\\\midrule
+Chia đều & \so{} & \so{} & \so{} & \so{}\\
+Ưu tiên trung thành & \so{} & \so{} & \so{} & \so{}\\
+Ưu tiên nguy cơ rời bỏ & \so{} & \so{} & \so{} & \so{}\\
+Quy hoạch tuyến tính & \so{} & \so{} & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Phương án có hối tiếc lớn nhất nhỏ nhất là \so{} với giá trị \so{}. Phương án này \dien{trùng/không trùng} với lời giải tối ưu ở kịch bản cơ sở. Nếu không trùng, người quản lý thận trọng nên chọn phương án có hối tiếc nhỏ hơn cho đến khi đo được hiệu quả thật.
+
+\subsection{Phân tích ý nghĩa thống kê}
+Bảng \ref{tke} trình bày kết quả của 1.000 lần mô phỏng.
+
+\begin{table}[!htbp]\centering\caption{Chênh lệch lợi nhuận tăng thêm trong mô phỏng Monte Carlo}\label{tke}\small
+\noindent\begin{tabularx}{\linewidth}{L{55mm}CCC}\toprule
+\textbf{Cặp so sánh} & \textbf{$\bar\Delta$} & \textbf{Khoảng 95\%} & \textbf{Tỷ lệ tốt hơn (\%)}\\\midrule
+Tối ưu và chia đều & \so{} & \so{} & \so{}\\
+Tối ưu và ưu tiên trung thành & \so{} & \so{} & \so{}\\
+Tối ưu và ưu tiên nguy cơ rời bỏ & \so{} & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Phương án tối ưu tốt hơn cách chia đều trong \so{}\% số lần, với khoảng 95\% từ \so{} đến \so{}. Khoảng này \dien{chứa/không chứa} 0, nên lợi thế \dien{chưa chắc chắn/đáng tin} trước sai số ước lượng của tỷ lệ mua lại và hiệu quả ưu đãi. Khoảng tin cậy của $q_s$ rộng nhất ở nhóm \so{}, do nhóm này có ít khách hàng.
+
+\subsection{Phân tích hiệu quả tính toán}
+Bảng \ref{tg} trình bày chi phí tính toán của từng bước.
+
+\begin{table}[!htbp]\centering\caption{Thời gian chạy và bộ nhớ của từng bước}\label{tg}\small
+\noindent\begin{tabularx}{\linewidth}{L{55mm}CC}\toprule
+\textbf{Bước xử lý} & \textbf{Thời gian (giây)} & \textbf{Bộ nhớ (MB)}\\\midrule
+Đọc và làm sạch giao dịch & \so{} & \so{}\\
+Tính RFM và phân nhóm & \so{} & \so{}\\
+Ước lượng tham số & \so{} & \so{}\\
+Giải một bài toán quy hoạch tuyến tính & \so{} & \so{}\\
+Mô phỏng 1.000 lần & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Bước tốn thời gian nhất là \so{} với \so{} giây. Giải một bài toán phân bổ mất \so{} giây, nên người dùng có thể thử nhiều mức ngân sách ngay trong cuộc họp. Kết quả này \dien{phù hợp/không phù hợp} với phân tích rằng kích thước bài toán phân bổ không phụ thuộc vào số khách hàng.
+
+\subsection{Phân tích trường hợp và khả năng diễn giải}
+
+\begin{table}[!htbp]\centering\caption{Ba khách hàng minh họa}\label{ca}\small
+\noindent\begin{tabularx}{\linewidth}{L{44mm}CCCC}\toprule
+\textbf{Khách hàng} & \textbf{R, F, M} & \textbf{Nhóm} & \textbf{Ưu đãi đề xuất} & \textbf{Có mua ở 90 ngày sau}\\\midrule
+Khách thứ nhất & \so{} & \so{} & \so{} & \so{}\\
+Khách thứ hai & \so{} & \so{} & \so{} & \so{}\\
+Khách thứ ba & \so{} & \so{} & \so{} & \so{}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Bảng \ref{ca} theo dõi ba khách hàng qua toàn bộ quy trình. Khách thứ nhất thuộc nhóm \so{} và không được đề xuất ưu đãi, vì tỷ lệ mua lại của nhóm là \so{} và lợi nhuận tăng thêm âm. Người quản lý có thể kiểm tra lại phép tính này bằng tay. Phương pháp kém phù hợp với khách hàng \so{}, chẳng hạn khách mua sỉ có một đơn rất lớn, vì điểm M cao của họ không phản ánh thói quen mua lặp lại.
+
+\subsection{Thảo luận và hạn chế}
+\textbf{Ý nghĩa của kết quả.} Kết quả cho thấy khách hàng có giá trị cao và khách hàng nên nhận ưu đãi là hai khái niệm khác nhau. Trên dữ liệu này, nhóm trung thành \dien{nên/không nên} nhận ưu đãi giảm giá. Nếu không nên, doanh nghiệp có thể chăm sóc nhóm này bằng cách khác không làm giảm biên lợi nhuận, ví dụ giao hàng nhanh hoặc giới thiệu hàng mới sớm.
+
+\textbf{Đối chiếu với nghiên cứu trước.} Đặc điểm của các nhóm \dien{tương đồng/khác} với mô tả của Chen và cộng sự~\cite{chen} trên cùng nguồn dữ liệu. Khác với khuyến nghị định tính của Ho và cộng sự~\cite{ho}, quy trình của bài báo cho biết số khách và số tiền, đồng thời chỉ ra khi nào nên dừng chi. Kết quả về nhóm có tỷ lệ mua cao phù hợp với lập luận của Fader và cộng sự~\cite{fader} rằng điểm RFM cần được diễn giải theo giá trị tương lai chứ không theo từng điểm riêng lẻ.
+
+\textbf{Hàm ý cho người phụ trách tiếp thị.} Giá bóng là con số nên theo dõi khi xin thêm ngân sách. Trước khi áp dụng rộng, doanh nghiệp nên thí điểm có nhóm đối chứng: trong mỗi nhóm RFM, chọn ngẫu nhiên một phần khách hàng không nhận ưu đãi rồi so tỷ lệ mua. Kết quả thí điểm thay thế giả định về $\kappa_j$.
+
+\textbf{Hạn chế.} Hiệu quả ưu đãi là giả định, vì dữ liệu không ghi ai nhận ưu đãi. Vì vậy, con số lợi nhuận tăng thêm là kết quả của mô hình, không phải kết quả đã đo được. Biên lợi nhuận 30\% áp dụng chung cho mọi mặt hàng. Dữ liệu thuộc một nhà bán lẻ tại Anh giai đoạn 2009--2011. Mô hình xét một kỳ 90 ngày, chưa xét việc khách hàng quen với giảm giá và chờ ưu đãi.
+
+\section{Kết luận}
+Bài báo nghiên cứu cách phân bổ ngân sách ưu đãi có hạn cho các nhóm khách hàng. Giải pháp là quy trình nối phân khúc RFM với quy hoạch tuyến tính, trong đó khoản ưu đãi trao cho người vốn sẽ mua được tính riêng và giá bóng cho biết giá trị của ngân sách tăng thêm.
+
+Phân tích lý thuyết chỉ ra rằng nhóm có tỷ lệ mua lại càng cao càng khó đáng nhận giảm giá, và giá trị của mỗi đồng ngân sách không tăng khi ngân sách tăng. Trên dữ liệu, thứ tự các nhóm theo tỷ lệ mua lại \dien{được giữ/không được giữ} ở giai đoạn sau. Phương án tối ưu có lợi nhuận tăng thêm \dien{cao hơn/thấp hơn} cách chia đều \so{}\% và nên dừng tăng ngân sách ở mức \so{}\% doanh thu. Các bằng chứng này \dien{ủng hộ/chưa ủng hộ} việc đưa mô hình phân bổ vào sau bước phân khúc.
+
+Hạn chế lớn nhất là hiệu quả ưu đãi được giả định. Hướng tiếp theo là đo hiệu quả này bằng thí điểm có nhóm đối chứng, đưa thêm ràng buộc về số lần gửi cho mỗi khách hàng và mở rộng mô hình sang nhiều kỳ.
+
+\section*{Tuyên bố}
+\noindent\textbf{Dữ liệu và mã nguồn.} Dữ liệu lấy từ nguồn công khai đã trích dẫn. Mã nguồn và bảng tính của bài được lưu tại \so.\par
+\noindent\textbf{Đóng góp của các tác giả (CRediT).} Xử lý dữ liệu: \so. Cài đặt và chạy thực nghiệm: \so. Phân tích kết quả và vẽ hình: \so. Kiểm tra kết quả: \so. Hiệu đính bản thảo: \so. Xây dựng ý tưởng và hướng dẫn: Lâm Thanh Toản.\par
+\noindent\textbf{Kinh phí.} \dien{xác nhận: nghiên cứu không nhận tài trợ riêng}.\par
+\noindent\textbf{Xung đột lợi ích.} Các tác giả tuyên bố không có xung đột lợi ích.\par
+\noindent\textbf{Sử dụng AI tạo sinh.} Bản thảo được soạn với sự hỗ trợ của công cụ AI Claude (Anthropic). Các tác giả tự chạy thực nghiệm, điền số liệu, đối chiếu tài liệu tham khảo, chỉnh sửa và chịu trách nhiệm về toàn bộ nội dung.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{chen} Daqing Chen; Sai Laing Sain; Kun Guo. Data mining for the online retail industry: A case study of RFM model-based customer segmentation using data mining. \textit{Journal of Database Marketing \& Customer Strategy Management}, 2012, 19(3): 197--208. \url{https://doi.org/10.1057/dbm.2012.17}
+\bibitem{ho} Thanh Ho; Suong Nguyen; Huong Nguyen; Ngoc Nguyen; Dac-Sang Man; Thao-Giang Le. An Extended RFM Model for Customer Behaviour and Demographic Analysis in Retail Industry. \textit{Business Systems Research Journal}, 2023, 14(1): 26--53. \url{https://doi.org/10.2478/bsrj-2023-0002}
+\bibitem{kumar} Naresh Kumar. Intelligent customer segmentation: unveiling consumer patterns with machine learning. \textit{Journal of Umm Al-Qura University for Engineering and Architecture}, 2025, 16(3): 774--783. \url{https://doi.org/10.1007/s43995-025-00180-7}
+\bibitem{fader} Peter S. Fader; Bruce G.S. Hardie; Ka Lok Lee. RFM and CLV: Using Iso-Value Curves for Customer Base Analysis. \textit{Journal of Marketing Research}, 2005, 42(4): 415--430. \url{https://doi.org/10.1509/jmkr.2005.42.4.415}
+\bibitem{tulett} Tulett D. M. \textit{Decision Modeling}. Memorial University of Newfoundland, 2019.
+\bibitem{power} Power D. J. \textit{Decision Support Systems: Concepts and Resources for Managers}. Quorum Books, 2002.
+\bibitem{d3} UCI Machine Learning Repository. Bộ dữ liệu \textit{Online Retail II} (ID 502), giấy phép CC BY 4.0. \url{https://doi.org/10.24432/C5CG6D}
+\end{thebibliography}
+\end{document}

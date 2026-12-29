@@ -1,0 +1,17 @@
+{
+  "rows_clean": 794085,
+  "rows_kept_pct": 74.4,
+  "unique_customers_clean": 5875,
+  "unique_invoices_clean": 43875,
+  "unique_normal_invoices_clean": 36594,
+  "unique_cancel_invoices_clean": 7281,
+  "qty_neg_non_cancel_after_clean": 0,
+  "customers_with_net_rev_le_zero": 41,
+  "date_min_clean": "2009-12-01 07:45:00",
+  "date_max_clean": "2011-12-09 12:50:00",
+  "net_revenue_clean": 16357444.29,
+  "gross_revenue_clean": 17067382.72,
+  "cancel_revenue_clean": -709938.43,
+  "runtime_seconds": 58.0,
+  "peak_memory_mb": 620.63
+}

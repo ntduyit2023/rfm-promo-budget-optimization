@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Large raw & processed datasets (reproducible from UCI Online Retail II ID 502)
+dataset/*.xlsx
+dataset/*.csv
+data_processed/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/*.bbl
+report/*.blg
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

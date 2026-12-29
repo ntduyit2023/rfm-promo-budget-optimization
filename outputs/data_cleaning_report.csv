@@ -1,0 +1,6 @@
+﻿step,rows_remaining,rows_dropped,rows_dropped_pct_of_raw,unique_invoices,unique_customers,cancel_rows,gross_revenue,cancel_revenue,net_revenue,net_revenue_change
+0. Dữ liệu gốc (gộp 2 sheet),1067371,0,0.0,53628,5942,19494,20813918.43,-1526667.86,19287250.57,0.0
+1. Bỏ dòng trùng hoàn toàn,1033036,34335,3.2168,53628,5942,19104,20317584.31,-1462050.61,18855533.7,-431716.87
+2. Bỏ dòng thiếu Customer ID,797885,235151,22.0309,44876,5942,18390,17374804.27,-1084812.98,16289991.29,-2565542.41
+3. Bỏ dòng có Price <= 0,797815,70,0.0066,44870,5939,18390,17374804.27,-1084812.98,16289991.29,0.0
+4. Bỏ mã StockCode phi hàng hóa,794085,3730,0.3495,43875,5875,17585,17067382.72,-709938.43,16357444.29,67453.0

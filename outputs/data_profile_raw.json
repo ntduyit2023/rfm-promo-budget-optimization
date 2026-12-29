@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "engine": "calamine",
+    "load_seconds": 27.94,
+    "sheets": {
+      "Year 2009-2010": {
+        "rows": 525461,
+        "cols": 8,
+        "columns": [
+          "Invoice",
+          "StockCode",
+          "Description",
+          "Quantity",
+          "InvoiceDate",
+          "Price",
+          "Customer ID",
+          "Country"
+        ],
+        "date_min": "2009-12-01 07:45:00",
+        "date_max": "2010-12-09 20:01:00"
+      },
+      "Year 2010-2011": {
+        "rows": 541910,
+        "cols": 8,
+        "columns": [
+          "Invoice",
+          "StockCode",
+          "Description",
+          "Quantity",
+          "InvoiceDate",
+          "Price",
+          "Customer ID",
+          "Country"
+        ],
+        "date_min": "2010-12-01 08:26:00",
+        "date_max": "2011-12-09 12:50:00"
+      }
+    }
+  },
+  "date_min": "2009-12-01 07:45:00",
+  "date_max": "2011-12-09 12:50:00",
+  "sheet_overlap": {
+    "start": "2010-12-01 08:26:00",
+    "end": "2010-12-09 20:01:00",
+    "rows_in_sheet1": 22523,
+    "rows_in_sheet2": 22523
+  },
+  "total_rows": 1067371,
+  "missing_values": {
+    "Invoice": 0,
+    "StockCode": 0,
+    "Description": 4382,
+    "Quantity": 0,
+    "InvoiceDate": 0,
+    "Price": 0,
+    "Customer ID": 243007,
+    "Country": 0
+  },
+  "missing_pct": {
+    "Invoice": 0.0,
+    "StockCode": 0.0,
+    "Description": 0.4105,
+    "Quantity": 0.0,
+    "InvoiceDate": 0.0,
+    "Price": 0.0,
+    "Customer ID": 22.7669,
+    "Country": 0.0
+  },
+  "exact_duplicate_rows": 34335,
+  "exact_duplicate_pct": 3.2168,
+  "exact_duplicates_by_sheet": {
+    "Year 2010-2011": 27470,
+    "Year 2009-2010": 6865
+  },
+  "cancel_invoice_rows": 19494,
+  "cancel_invoice_pct": 1.8264,
+  "price_zero_rows": 6202,
+  "price_negative_rows": 5,
+  "qty_negative_rows": 22950,
+  "qty_negative_non_cancel_rows": 3457,
+  "non_product_code_rows_in_config": 5911,
+  "unique_countries": 43,
+  "top_5_countries_by_rows": {
+    "United Kingdom": 981330,
+    "EIRE": 17866,
+    "Germany": 17624,
+    "France": 14330,
+    "Netherlands": 5140
+  },
+  "raw_metrics": {
+    "rows": 1067371,
+    "unique_invoices": 53628,
+    "unique_customers": 5942,
+    "missing_customer_id": 243007,
+    "cancel_rows": 19494,
+    "nonpos_price_rows": 6207,
+    "gross_revenue": 20813918.428,
+    "cancel_revenue": -1526667.86,
+    "net_revenue": 19287250.568
+  }
+}
