@@ -1,0 +1,13 @@
+﻿method,budget_ratio,budget_gbp,spend_est,profit_est,profit_val,is_lp_best_est,is_lp_best_val
+Chia đều,1%,14533.42,14533.42,538.67,1385.2,False,False
+Ưu tiên trung thành,1%,14533.42,14533.42,979.82,856.6,False,False
+Ưu tiên nguy cơ rời bỏ,1%,14533.42,14533.42,92.42,767.63,False,False
+Quy hoạch tuyến tính,1%,14533.42,14533.42,2230.65,5139.67,True,True
+Chia đều,2%,29066.85,29066.85,1077.33,2770.4,False,False
+Ưu tiên trung thành,2%,29066.85,29066.85,1959.65,1713.19,False,False
+Ưu tiên nguy cơ rời bỏ,2%,29066.85,29066.85,746.03,2311.91,False,False
+Quy hoạch tuyến tính,2%,29066.85,29066.85,4184.25,6649.71,True,True
+Chia đều,4%,58133.7,58133.7,2154.66,5540.8,False,False
+Ưu tiên trung thành,4%,58133.7,58133.7,2489.5,5139.59,False,False
+Ưu tiên nguy cơ rời bỏ,4%,58133.7,58133.7,2053.27,5400.48,False,False
+Quy hoạch tuyến tính,4%,58133.7,48139.01,4556.02,7148.51,True,True

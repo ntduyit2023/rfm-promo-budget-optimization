@@ -1,0 +1,23 @@
+{
+  "H1": {
+    "metric": "Số cặp nhóm giữ nguyên thứ tự theo q_s",
+    "result": "10 / 10 cặp",
+    "supported": true
+  },
+  "H2": {
+    "metric": "Số mức ngân sách LP tốt nhất trên giai đoạn kiểm tra",
+    "result": "3 / 3 mức",
+    "supported": true
+  },
+  "H3": {
+    "metric": "Giá bóng ở B = 1%, 2%, 4% (kịch bản cơ sở)",
+    "result": "0.1431; 0.1339; 0.0000",
+    "supported": true
+  },
+  "saturation_budget_pct_est": {
+    "kappa_x0.5": 0.05,
+    "base": 3.35,
+    "kappa_x1.5": null
+  },
+  "total_phase5_seconds": 0.96
+}

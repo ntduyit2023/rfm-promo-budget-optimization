@@ -1,0 +1,158 @@
+{
+  "mae_q": 0.202565,
+  "mae_q_pct_points": 20.26,
+  "concordant_pairs": 10,
+  "total_pairs": 10,
+  "exact_order_preserved": true,
+  "rank_est": [
+    "Trung thành",
+    "Nguy cơ rời bỏ",
+    "Bình thường",
+    "Mới",
+    "Không ưu tiên"
+  ],
+  "rank_val": [
+    "Trung thành",
+    "Nguy cơ rời bỏ",
+    "Bình thường",
+    "Mới",
+    "Không ưu tiên"
+  ],
+  "most_stable_segment": "Trung thành",
+  "most_changed_segment": "Bình thường",
+  "widest_ci95_segment_est": "Nguy cơ rời bỏ",
+  "h1_supported": true,
+  "pair_details": [
+    {
+      "pair": "Trung thành vs Nguy cơ rời bỏ",
+      "diff_est": 0.3566,
+      "diff_val": 0.2735,
+      "same_order": true
+    },
+    {
+      "pair": "Trung thành vs Mới",
+      "diff_est": 0.4439,
+      "diff_val": 0.3688,
+      "same_order": true
+    },
+    {
+      "pair": "Trung thành vs Bình thường",
+      "diff_est": 0.3704,
+      "diff_val": 0.2851,
+      "same_order": true
+    },
+    {
+      "pair": "Trung thành vs Không ưu tiên",
+      "diff_est": 0.5963,
+      "diff_val": 0.5777,
+      "same_order": true
+    },
+    {
+      "pair": "Nguy cơ rời bỏ vs Mới",
+      "diff_est": 0.0873,
+      "diff_val": 0.0952,
+      "same_order": true
+    },
+    {
+      "pair": "Nguy cơ rời bỏ vs Bình thường",
+      "diff_est": 0.0139,
+      "diff_val": 0.0116,
+      "same_order": true
+    },
+    {
+      "pair": "Nguy cơ rời bỏ vs Không ưu tiên",
+      "diff_est": 0.2397,
+      "diff_val": 0.3041,
+      "same_order": true
+    },
+    {
+      "pair": "Mới vs Bình thường",
+      "diff_est": -0.0735,
+      "diff_val": -0.0837,
+      "same_order": true
+    },
+    {
+      "pair": "Mới vs Không ưu tiên",
+      "diff_est": 0.1524,
+      "diff_val": 0.2089,
+      "same_order": true
+    },
+    {
+      "pair": "Bình thường vs Không ưu tiên",
+      "diff_est": 0.2258,
+      "diff_val": 0.2926,
+      "same_order": true
+    }
+  ],
+  "meta_obs1_est": {
+    "obs_start": "2009-12-01",
+    "t0": "2010-12-01",
+    "fut_end": "2011-03-01",
+    "customers_f_ge_1": 4239,
+    "customers_only_cancel_excluded": 28,
+    "customers_m_le_zero": 13,
+    "f_q33": 1.0,
+    "f_q67": 4.0,
+    "m_q33": 382.74,
+    "m_q67": 1208.18,
+    "total_obs_net_rev": 8094965.31,
+    "total_fut_net_rev_all_customers": 1453342.43,
+    "total_fut_net_rev_cohort_buyers": 1326378.69,
+    "avg_order_value_obs": 457.97,
+    "avg_order_value_fut": 466.07,
+    "overall_rebuy_rate": 0.331918,
+    "rebuy_with_nonpos_net_rev": 9,
+    "r_score_counts": {
+      "1": 1362,
+      "2": 1271,
+      "3": 1606
+    },
+    "f_score_counts": {
+      "1": 1426,
+      "2": 1313,
+      "3": 1500
+    },
+    "m_score_counts": {
+      "1": 1413,
+      "2": 1413,
+      "3": 1413
+    }
+  },
+  "meta_obs2_val": {
+    "obs_start": "2010-09-01",
+    "t0": "2011-09-01",
+    "fut_end": "2011-11-30",
+    "customers_f_ge_1": 4324,
+    "customers_only_cancel_excluded": 17,
+    "customers_m_le_zero": 14,
+    "f_q33": 1.0,
+    "f_q67": 3.0,
+    "m_q33": 372.8,
+    "m_q67": 1071.32,
+    "total_obs_net_rev": 7820640.92,
+    "total_fut_net_rev_all_customers": 2955572.66,
+    "total_fut_net_rev_cohort_buyers": 2580930.65,
+    "avg_order_value_obs": 459.3,
+    "avg_order_value_fut": 490.84,
+    "overall_rebuy_rate": 0.495375,
+    "rebuy_with_nonpos_net_rev": 10,
+    "r_score_counts": {
+      "1": 2394,
+      "2": 1020,
+      "3": 910
+    },
+    "f_score_counts": {
+      "1": 1578,
+      "2": 828,
+      "3": 1918
+    },
+    "m_score_counts": {
+      "1": 1441,
+      "2": 1441,
+      "3": 1442
+    }
+  },
+  "runtime_rfm_seconds": 0.32,
+  "runtime_total_seconds": 1.1,
+  "rss_memory_mb": 142.55
+}

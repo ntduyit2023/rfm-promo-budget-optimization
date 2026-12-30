@@ -1,0 +1,6 @@
+﻿step,seconds,memory_mb
+Đọc và làm sạch giao dịch,58.0,620.63
+Tính RFM và phân nhóm,0.32,142.55
+Ước lượng tham số,0.78,142.55
+Giải một bài toán quy hoạch tuyến tính,0.00358,123.59
+Mô phỏng 1.000 lần,0.0076,123.59

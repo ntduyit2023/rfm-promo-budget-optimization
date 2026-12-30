@@ -1,0 +1,4 @@
+﻿label,customer_id,rfm_values,rfm_code,segment,recommended_promo,rebuy_90d,fut_net_rev
+"Khách thứ nhất (ID 12378, Obs1)",12378,"R=188, F=1, M=1407.70",113,Nguy cơ rời bỏ,Không ưu đãi (g_sj <= 0),Không,0.0
+"Khách thứ hai (ID 12402, Obs1)",12402,"R=18, F=5, M=928.55",332,Trung thành,Ưu đãi 5% (một phần nhóm nhận),Có,195.6
+"Khách thứ ba (ID 14096, Obs2 - ngoại lai)",14096,"R=1, F=1, M=10.67",311,Mới,Ưu đãi 5% (ngoại lai mua sỉ kỳ sau),Có,45911.04

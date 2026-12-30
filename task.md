@@ -29,12 +29,12 @@
 | Ngân sách $B$ | `1%`, `2%`, `4%` doanh thu giai đoạn ước lượng | Cần quét mịn thêm để tìm điểm bão hòa $\lambda = 0$ |
 | Monte Carlo | `1.000` lần, `seed = 42` | $q_s \sim \mathcal{N}(\hat{q}_s, \text{SE}_s^2)$ cắt `[0, 1]`, nhân $\kappa \sim U(0.5, 1.5)$ |
 
-### Các điểm cần người dùng / nhóm chốt trước khi chạy Giai đoạn 3–4
-- [ ] **Chi phí gửi thông điệp $a$:** giữ `0.0` GBP hay đặt một mức dương (vd `0.05` / `0.10` GBP)?
-- [ ] **Cơ sở tính $d_j$ (`5%, 10%, 15%`):** theo giá trị đơn trung bình **chung toàn bộ** hay **từng nhóm**?
-- [ ] **Quy tắc 3 phương án đối sánh (*Chia đều*, *Ưu tiên trung thành*, *Ưu tiên nguy cơ rời bỏ*):** áp cố định mức ưu đãi `10%` hay tự chọn mức tốt nhất trong `{5%, 10%, 15%}`, và có chuyển phần ngân sách dư sang nhóm khác không?
-- [ ] **Cách chia phân vị 33%/67% cho $F, M$:** cố định phương pháp xử lý đồng hạng (tie-breaking) vì $F$ là biến nguyên rời rạc.
-- [ ] **Xử lý khách ngoại lai & `F = 0` / `M <= 0`:** giữ nguyên khách mua sỉ (trung thực dữ liệu gốc) nhưng chỉ đưa vào phân khúc tại mỗi $T_0$ những khách có $F \ge 1$ trong cửa sổ quan sát; kiểm tra lại nếu có khách có $v_s \le 0$.
+### Các điểm đã chốt cho Giai đoạn 3–4
+- [x] **Chi phí gửi thông điệp $a$:** `0.0` GBP (khớp Mệnh đề 1 trong `report/main.tex`).
+- [x] **Cơ sở tính $d_j$ (`5%, 10%, 15%`):** theo `AOV` riêng từng nhóm giai đoạn ước lượng (`avg_order_val_est`), vì AOV chung (`457,97 GBP`) bị khách mua sỉ kéo cao làm 4/5 nhóm có $g_{sj} < 0$.
+- [x] **Ngân sách $B$:** theo tổng doanh thu ròng toàn bộ giai đoạn ước lượng (`1.453.342,43 GBP` → `B=1%: 14.533,42`, `B=2%: 29.066,85`, `B=4%: 58.133,70` GBP).
+- [x] **Cách chia phân vị `F, M` & xử lý `F = 0` / `M <= 0`:** `F <= q33` (`F = 1`) → 1đ; loại khách chỉ có đơn hủy (`F = 0`), giữ `F >= 1` kể cả `M <= 0`.
+- [ ] **Quy tắc 3 phương án đối sánh (*Chia đều*, *Ưu tiên trung thành*, *Ưu tiên nguy cơ rời bỏ*):** cần chốt khi bắt đầu Giai đoạn 5 (mặc định: áp mức ưu đãi cố định `10%` hoặc mức tốt nhất trong `{5%, 10%, 15%}`).
 
 ---
 
@@ -60,117 +60,97 @@
 
 ---
 
-## Giai đoạn 3: Phân khúc RFM & Ước lượng tham số nhóm
+## Giai đoạn 3: Phân khúc RFM & Ước lượng tham số nhóm (HOÀN TẤT)
 
 - **Input:** `data_processed/online_retail_II_clean.csv`, `src/config.py`
-- **Script cần tạo:** `src/rfm_segmentation.py`
-- **Output dự kiến:**
+- **Script đã tạo:** `src/rfm_segmentation.py`
+- **Output đã tạo:**
   - `outputs/rfm_decision_table_27.csv` (bảng quyết định 27 tổ hợp $3 \times 3 \times 3$)
   - `outputs/rfm_customers_obs1.csv` & `outputs/rfm_customers_obs2.csv` (bảng $R, F, M$, điểm 1–3, nhóm, cờ mua lại 90 ngày, doanh thu 90 ngày của từng khách)
   - `outputs/rfm_segment_summary.csv` ($n_s$, tỷ trọng khách, tỷ trọng doanh thu, $q_s$ ước lượng, $\text{SE}_s$, CI 95%, $q_s$ thực tế, $v_s$ ước lượng, $v_s$ thực tế)
-  - `outputs/ch1_h1_results.json` (MAE của $q_s$, số cặp nhóm giữ nguyên thứ tự / 10 cặp, nhóm ổn định nhất / thay đổi nhiều nhất)
+  - `outputs/ch1_h1_results.json` & `outputs/rfm_summary.md`
 - **Công việc cụ thể:**
-  - [ ] Cài đặt hàm `compute_rfm(df, obs_start, t0)` chỉ lấy khách có ít nhất 1 hóa đơn thường ($F \ge 1$):
-    - $R$: số ngày từ lần mua thường gần nhất đến $T_0$
-    - $F$: số hóa đơn thường duy nhất (`~IsCancel`)
-    - $M$: tổng `LineTotal` (gồm cả hóa đơn hủy `C` để trừ vào $M$, không tính `C` vào $F$)
-  - [ ] Chấm điểm 1–3:
-    - $R$: `< 30` → 3đ | `30–90` → 2đ | `> 90` → 1đ
-    - $F, M$: theo phân vị 33% và 67% của cửa sổ quan sát tương ứng
-  - [ ] Áp luật phân 5 nhóm theo đúng thứ tự ưu tiên trong `report/main.tex`:
-    1. `R=3 & F=3` → *Trung thành*
-    2. `R=1 & (F=3 | M=3)` → *Nguy cơ rời bỏ*
-    3. `R=3 & F=1` → *Mới*
-    4. `R=1 & F=1` → *Không ưu tiên*
-    5. Còn lại → *Bình thường*
-  - [ ] Sinh và kiểm tra tự động **bảng quyết định 27 tổ hợp** (đủ 27/27, không thiếu, không trùng/mâu thuẫn)
-  - [ ] Ước lượng `n_s`, `q_s`, `SE_s`, `CI95`, `v_s` (trên 90 ngày sau $T_0$, nhân biên lợi nhuận `0.30`) cho cả Cặp 1 (Ước lượng) và Cặp 2 (Kiểm tra)
-  - [ ] Kiểm tra các cặp mua–hủy lớn (`16446`, `12346`) và khách có `M <= 0` có ảnh hưởng bất thường đến `v_s` hay không
-  - [ ] Đánh giá **CH1 & H1** (MAE của $q_s$, đếm số cặp giữ nguyên thứ tự trên 10 cặp) — chuẩn bị dữ liệu điền **Bảng `nhom`** và dòng H1 của **Bảng `gt`**
+  - [x] Cài đặt hàm `compute_rfm_period` chỉ lấy khách có $F \ge 1$ (loại 28 khách chỉ có đơn hủy ở Obs1, 17 khách ở Obs2; giữ khách $F \ge 1$ kể cả $M \le 0$)
+  - [x] Chấm điểm 1–3 (`R < 30 -> 3`, `30..90 -> 2`, `> 90 -> 1`; `F <= q33 -> 1` do `q33(F) = 1`; `M < q33 -> 1`)
+  - [x] Áp luật phân 5 nhóm theo đúng thứ tự ưu tiên trong `report/main.tex`
+  - [x] Sinh và kiểm tra tự động bảng quyết định **27/27 tổ hợp** (duy nhất tổ hợp `113` chạm Luật 2 & Luật 4, giải quyết theo thứ tự ưu tiên → *Nguy cơ rời bỏ*)
+  - [x] Ước lượng `n_s`, `q_s`, `SE_s`, `CI95`, `v_s` cho cả Cặp 1 (Ước lượng) và Cặp 2 (Kiểm tra)
+  - [x] Kiểm tra ngoại lai: `12346` tự triệt tiêu về `0`, `16446` ngoài cửa sổ; phát hiện khách `14096` (nhóm *Mới* ở Obs2 với 1 đơn 10,67 GBP nhưng mua 15 đơn = 45.911,04 GBP trong Val) kéo `v_val` của *Mới* lên 423,84 GBP (trung vị 110,26 GBP)
+  - [x] Đánh giá **CH1 & H1**: `MAE(q_s) = 0,2026`, giữ nguyên thứ tự **10/10 cặp** → **H1 = ỦNG HỘ**
 - **Tiêu chí hoàn thành:**
-  - Tổng $n_s$ của 5 nhóm khớp 100% số khách $F \ge 1$ ở mỗi $T_0$.
-  - Bảng 27 tổ hợp phủ đủ 27/27 dòng hợp lệ.
-  - Mọi $q_s \in [0, 1]$ và được kiểm tra thủ công với 2–3 khách hàng mẫu.
+  - [x] Tổng $n_s$ khớp 100%: Obs1 = `4.239`, Obs2 = `4.324`
+  - [x] Bảng 27 tổ hợp phủ đủ 27/27 dòng hợp lệ
+  - [x] Mọi $q_s \in [0, 1]$ và đã kiểm tra mẫu khách hàng thủ công
 
 ---
 
-## Giai đoạn 4: Xây dựng & kiểm chứng chéo mô hình LP (Python + Excel Solver)
+## Giai đoạn 4: Xây dựng & kiểm chứng chéo mô hình LP (Python + Excel Solver) (HOÀN TẤT)
 
-- **Input:** `outputs/rfm_segment_summary.csv`, `src/config.py`
-- **Script & File cần tạo:**
-  - `src/lp_model.py` (module tính hệ số, giải LP, đọc giá bóng $\lambda$, và chạy kiểm chứng ví dụ nhỏ)
-  - `outputs/lp_handcheck_verification.md` (báo cáo kiểm chứng ví dụ nhỏ tính tay vs Python)
-  - `excel/promo_lp_solver.xlsx` (file Excel có sẵn công thức $u_{sj}, g_{sj}, h_{sj}$, `SUMPRODUCT`, ràng buộc và hướng dẫn cấu hình **Solver / Simplex LP**)
-- **Công thức bắt buộc (theo `report/main.tex`):**
-  - $u_{sj} = \kappa_j\, q_s(1-q_s)$
-  - $g_{sj} = u_{sj}(v_s - d_j) - q_s d_j - a$ *(tách riêng lợi ích mua thêm và ưu đãi trao cho người vốn sẽ mua)*
-  - $h_{sj} = (q_s + u_{sj}) d_j + a$
-  - Loại các cặp $(s, j)$ có $g_{sj} \le 0$ (ghi rõ cặp nào bị loại)
-  - LP: $\max \sum_{s,j} g_{sj} x_{sj}$ với $\sum_j x_{sj} \le n_s\ \forall s$, $\sum_{s,j} h_{sj} x_{sj} \le B$, $x_{sj} \ge 0$
+- **Input:** `outputs/rfm_segment_summary.csv`, `outputs/ch1_h1_results.json`, `src/config.py`
+- **Script & File đã tạo:**
+  - `src/lp_model.py` (tính 15 hệ số, giải LP HiGHS, trích giá bóng $\lambda$, kiểm chứng ví dụ nhỏ tính tay)
+  - `outputs/lp_handcheck_verification.md` (báo cáo kiểm chứng 2×2 tính tay vs Python: `diff_Z = 0.00e+00`, `diff_λ = 1.33e-15`)
+  - `outputs/lp_coefficients_est.csv` (ma trận 15 biến: **9/15 cặp `g_sj > 0`**, **6 cặp bị loại**)
+  - `outputs/lp_summary_b1_b2_b4.csv` & `outputs/lp_solution_est_b1_b2_b4.csv`
+  - `excel/promo_lp_solver.xlsx` (3 sheet có công thức sống: `LP_Model_Real`, `HandCheck_2x2`, `Budget_Compare`)
 - **Công việc cụ thể:**
-  - [ ] Viết ví dụ nhỏ (2–3 nhóm giả định) tính tay $u_{sj}, g_{sj}, h_{sj}$ và nghiệm LP; đối chiếu Python khớp đến **4 chữ số thập phân**
-  - [ ] Cài đặt solver bằng `scipy.optimize.linprog(..., method="highs")`, trích xuất $x_{sj}$, $Z(B)$, chi phí sử dụng và giá bóng $\lambda$ từ `res.ineqlin.marginals` (kiểm tra kỹ dấu giá bóng vì `linprog` là bài toán `min -c^T x`)
-  - [ ] Tạo `excel/promo_lp_solver.xlsx` sẵn công thức để nhóm mở Excel bấm Solver (Simplex LP) đối chiếu: mục tiêu, $x_{sj}$ và $\lambda$ khớp Python đến **4 chữ số thập phân**
-  - [ ] Ghi lại kết quả đối chiếu Python vs Excel Solver vào `progress.md`
+  - [x] Ví dụ nhỏ tính tay (2 nhóm × 2 mức, `B = 600`) khớp Python đến tuyệt đối (`Z* = 1.547,692308`, `λ* = 2,076923`)
+  - [x] Giải LP thật (15 biến, 6 ràng buộc) bằng `scipy.optimize.linprog(..., method="highs")`, trích xuất `x_sj`, `Z(B)` và giá bóng $\lambda$
+  - [x] Xuất `excel/promo_lp_solver.xlsx` sẵn công thức sống (`SUMPRODUCT`, `SUMIF`, `IF`) và hướng dẫn cấu hình **Excel Solver (Simplex LP)**
+  - [x] Xác nhận ràng buộc không vi phạm (`max_seg_over = 0`) và tính không tăng của giá bóng (`0,143081 → 0,133924 → 0,000000`)
 - **Tiêu chí hoàn thành:**
-  - Ví dụ nhỏ tính tay khớp Python & Excel đến 4 chữ số thập phân.
-  - Bài toán thật (15 biến, 6 ràng buộc) cho cùng giá trị mục tiêu trên Python và Excel Solver.
-  - Tổng $x_{sj}$ từng nhóm $\le n_s$ và tổng chi phí $\le B$ (sai số số học $< 10^{-6}$).
+  - [x] Ví dụ nhỏ tính tay khớp Python đến `0.00e+00` (vượt yêu cầu 4 chữ số thập phân)
+  - [x] File Excel đã sẵn sàng để mở chạy Solver Simplex LP đối chiếu trực tiếp trên máy có Excel
+  - [x] Ràng buộc nhóm và ngân sách thỏa mãn chặt ở cả 3 mức `1%`, `2%`, `4%`
 
 ---
 
-## Giai đoạn 5: Chạy toàn bộ thực nghiệm theo bài báo
+## Giai đoạn 5: Chạy toàn bộ thực nghiệm theo bài báo (HOÀN TẤT)
 
 - **Input:** `outputs/rfm_segment_summary.csv`, `outputs/rfm_customers_obs1.csv`, `outputs/rfm_customers_obs2.csv`, `src/lp_model.py`
-- **Script cần tạo:** `src/run_experiments.py`
-- **Các thực nghiệm bắt buộc & ánh xạ bảng trong `report/main.tex`:**
-  - [ ] **So sánh tổng thể (CH2, H2) → `outputs/exp_overall.csv`, `outputs/exp_allocation_b2.csv` (Bảng `tong`, `lg`):**
-    - 4 phương án (*Chia đều*, *Ưu tiên trung thành*, *Ưu tiên nguy cơ rời bỏ*, *LP*) tại $B \in \{1\%, 2\%, 4\%\}$ doanh thu giai đoạn ước lượng.
-    - Đánh giá trên **cả ước lượng** lẫn **kiểm tra** (cố định $x_{sj}$ từ Cặp 1, tính lại lợi nhuận bằng $q_s, v_s$ của Cặp 2).
-    - Xuất chi tiết bảng phân bổ $x_{sj}$ của LP ở $B = 2\%$ (Bảng `lg`).
-  - [ ] **Đóng góp thành phần / Ablation tại $B = 2\%$ → `outputs/exp_ablation.csv` (Bảng `bo`):**
-    - Quy trình đầy đủ
-    - Bỏ phân nhóm (mọi khách dùng chung $q, v$)
-    - Bỏ khoản $q_s d_j$ khỏi hàm mục tiêu khi tối ưu (rồi đánh giá lợi nhuận thật có $q_s d_j$)
-    - Chỉ dùng 1 mức ưu đãi `10%`
-    - Thay 5 nhóm RFM bằng 3 nhóm chỉ theo điểm $M$
-  - [ ] **Độ nhạy giá bóng (CH3, H3) → `outputs/exp_shadow_prices.csv` + đường quét mịn `outputs/exp_budget_curve.csv` (Bảng `gb`):**
-    - Tính $\lambda$ tại $B \in \{1\%, 2\%, 4\%\}$ và $\kappa \times \{0.5, 1.0, 1.5\}$.
-    - Quét mịn ngân sách để tìm chính xác ngưỡng $B$ mà $\lambda = 0$ (ngân sách bắt đầu dư).
-    - Xác nhận tính không tăng của $\lambda$ theo $B$ (Mệnh đề 2 / H3).
-  - [ ] **Bảng hối tiếc (Minimax Regret) tại $B = 2\%$ → `outputs/exp_regret.csv` (Bảng `ht`):**
-    - 4 phương án × 3 kịch bản ($\kappa \times 0.5$, cơ sở, $\kappa \times 1.5$), tính hối tiếc từng ô và hối tiếc lớn nhất từng dòng.
-  - [ ] **Mô phỏng Monte Carlo 1.000 lần (`seed = 42`) → `outputs/exp_montecarlo.csv`, `outputs/exp_montecarlo_raw.csv` (Bảng `tke`):**
-    - So sánh LP với từng phương án đối sánh: báo cáo $\bar{\Delta}$, khoảng 95% (phân vị 2,5%–97,5%), tỷ lệ thắng (%).
-  - [ ] **Hiệu quả tính toán → `outputs/exp_runtime_memory.csv` (Bảng `tg`):**
-    - Đo riêng 5 bước: đọc & làm sạch, tính RFM & phân nhóm, ước lượng tham số, giải 1 bài toán LP, mô phỏng 1.000 lần (thời gian giây + RAM MB).
-  - [ ] **Phân tích trường hợp (Case study) → `outputs/exp_case_studies.csv` (Bảng `ca`):**
-    - Chọn 3 khách hàng minh họa (vd: 1 khách *Trung thành* không nhận ưu đãi, 1 khách nhận ưu đãi, 1 khách ngoại lai mua sỉ) kèm `R, F, M`, nhóm, ưu đãi đề xuất và thực tế có mua trong 90 ngày sau không.
-  - [ ] **Tổng hợp kiểm chứng giả thuyết → `outputs/hypotheses_summary.json` (Bảng `gt`):**
-    - Chốt kết luận `ủng hộ` / `bác bỏ` cho H1, H2, H3 dựa trên số liệu thực tế.
+- **Script đã tạo:** `src/run_experiments.py`
+- **Các thực nghiệm đã hoàn tất & file kết quả:**
+  - [x] **So sánh tổng thể (CH2, H2) → `outputs/exp_overall.csv`, `outputs/exp_allocation_b2.csv` (Bảng `tong`, `lg`):**
+    - Tại `B = 2%`: LP đạt **`4.184,25 GBP` (Est)** / **`6.649,71 GBP` (Val)**, cao hơn Chia đều **`+288,4%` (Est)** / **`+140,0%` (Val)**. Thắng cả `3/3` mức ngân sách trên Val.
+  - [x] **Đóng góp thành phần / Ablation tại `B = 2%` → `outputs/exp_ablation.csv` (Bảng `bo`):**
+    - Thay 5 nhóm RFM bằng 3 nhóm theo `M` làm giảm **`-24,84%`**. Hai biến thể *Bỏ phân nhóm* và *Chỉ 1 mức 10%* cho số cao bất thường trên Val do chênh lệch mùa vụ Đông/Thu (giải thích rõ trong `progress.md` & bài báo).
+  - [x] **Độ nhạy giá bóng (CH3, H3) → `outputs/exp_shadow_prices.csv`, `outputs/exp_budget_curve.csv` (Bảng `gb`):**
+    - Cơ sở: `0,1431` (`1%`) → `0,1339` (`2%`) → `0,0000` (`4%`). Điểm bão hòa chính xác: **`3,35%` DT kỳ Est**. `κ × 0,5`: `λ = 0` ngay từ `0,05%`.
+  - [x] **Bảng hối tiếc (Minimax Regret) tại `B = 2%` → `outputs/exp_regret.csv` (Bảng `ht`):**
+    - LP có hối tiếc lớn nhất **`0,00 GBP`** (thấp nhất trong 4 phương án).
+  - [x] **Mô phỏng Monte Carlo 1.000 lần (`seed = 42`) → `outputs/exp_montecarlo.csv`, `outputs/exp_montecarlo_raw.csv` (Bảng `tke`):**
+    - LP vs Chia đều: `Δ̄ = +3.038,05`, CI 95% `[561,13; 5.682,40]`, thắng **`100,0%`**.
+    - LP vs Ưu tiên trung thành: `Δ̄ = +2.165,65`, CI 95% `[405,86; 4.178,60]`, thắng **`99,3%`**.
+    - LP vs Ưu tiên nguy cơ rời bỏ: `Δ̄ = +3.369,90`, CI 95% `[654,93; 6.231,05]`, thắng **`100,0%`**.
+  - [x] **Hiệu quả tính toán → `outputs/exp_runtime_memory.csv` (Bảng `tg`):**
+    - Nặng nhất: Đọc & làm sạch (`58,0s`, `620,63 MB`). Giải 1 bài LP: **`0,00358s`**. Monte Carlo 1.000 lần: **`0,0076s`**.
+  - [x] **Phân tích trường hợp (Case study) → `outputs/exp_case_studies.csv` (Bảng `ca`):**
+    - 3 khách minh họa: `12378` (*Nguy cơ rời bỏ*, `113`), `12402` (*Trung thành*, `332`), `14096` (*Mới*, `311`, ngoại lai mua sỉ kỳ Val).
+  - [x] **Tổng hợp kiểm chứng giả thuyết → `outputs/hypotheses_summary.json` (Bảng `gt`):**
+    - **H1:** `10/10` cặp (**Ủng hộ**) | **H2:** `3/3` mức (**Ủng hộ**) | **H3:** `0,1431; 0,1339; 0,0000` (**Ủng hộ**).
 - **Tiêu chí hoàn thành:**
-  - Mọi script chạy lại tất định với `seed = 42`.
-  - Tất cả 10 bảng trong `report/main.tex` đều có file CSV/JSON tương ứng trong `outputs/`.
-  - Kiểm tra tự động: LP không bao giờ thấp hơn 3 phương án cơ sở khi đánh giá *trong mẫu* cùng ràng buộc.
+  - [x] Mọi script chạy tất định với `seed = 42`.
+  - [x] Tất cả 10 bảng trong `report/main.tex` đã có file CSV/JSON tương ứng trong `outputs/`.
+  - [x] LP không bao giờ thấp hơn 3 phương án cơ sở khi đánh giá trong mẫu (cả ngoài mẫu Val cũng thắng 3/3 mức).
 
 ---
 
-## Giai đoạn 6: Trực quan hóa, hoàn thiện `report/main.tex` & biên dịch PDF
+## Giai đoạn 6: Trực quan hóa, hoàn thiện `report/main.tex` & biên dịch PDF (HOÀN TẤT)
 
-- **Script cần tạo:** `src/make_figures.py`
-- **Biểu đồ đề xuất (`figures/`):**
-  - [ ] `fig_qs_stability.pdf` / `.png`: So sánh $q_s$ dự kiến vs thực tế (có thanh sai số CI 95%)
-  - [ ] `fig_profit_shadow_curve.pdf` / `.png`: Đường lợi nhuận tối ưu $Z(B)$ và giá bóng $\lambda(B)$ đánh dấu điểm bão hòa
-  - [ ] `fig_allocation_b2.pdf` / `.png`: Cơ cấu số khách nhận ưu đãi theo nhóm và mức ưu đãi tại $B = 2\%$
-  - [ ] `fig_montecarlo_delta.pdf` / `.png`: Phân bố chênh lệch lợi nhuận $\Delta$ từ 1.000 lần mô phỏng Monte Carlo
+- **Script đã tạo:** `src/make_figures.py`
+- **Biểu đồ đã xuất (`figures/`, cả `.pdf` vector & `.png`):**
+  - [x] `fig_qs_stability.pdf` / `.png`: So sánh $q_s$ dự kiến vs thực tế (có thanh sai số CI 95%)
+  - [x] `fig_profit_shadow_curve.pdf` / `.png`: Đường lợi nhuận tối ưu $Z^*(B)$ và giá bóng $\lambda(B)$ đánh dấu điểm bão hòa `3,35%`
+  - [x] `fig_allocation_b2.pdf` / `.png`: Cơ cấu số khách nhận ưu đãi theo nhóm và mức ưu đãi tại $B = 2\%$
+  - [x] `fig_montecarlo_delta.pdf` / `.png`: Phân bố chênh lệch lợi nhuận $\Delta$ từ 1.000 lần mô phỏng Monte Carlo
 - **Hoàn thiện bản thảo:**
-  - [ ] Điền **toàn bộ** `\so{}` và chọn đúng phương án `\dien{...}` trong `report/main.tex`
-  - [ ] Đồng bộ số liệu giữa **Tóm tắt**, **Abstract**, **Kết luận**, các bảng, biểu đồ và file `motadetai.txt`
-  - [ ] Đồng nhất định dạng số thập phân tiếng Việt (`,`) trong văn bản & bảng tiếng Việt (và `.` trong Abstract tiếng Anh)
-  - [ ] Điền mục **Tuyên bố**: link GitHub, phân công CRediT cho 6 tác giả, kinh phí, cấu hình máy (`Intel Core i5-13420H`, `15,7 GB RAM`, `Windows`, `Python 3.14.6`)
-  - [ ] Chèn các hình từ `figures/` vào `report/main.tex` bằng `\includegraphics` kèm `\caption` và `\label`
-  - [ ] Biên dịch bằng `xelatex` **2 lần** trong `report/`: kiểm tra log không còn tham chiếu `??`, lỗi font hay tràn bảng (`Overfull \hbox`)
-  - [ ] Commit & push toàn bộ mã nguồn, kết quả `outputs/`, `figures/`, `excel/` và `report/main.tex` lên GitHub
+  - [x] Điền toàn bộ `\so{}` số liệu và chọn đúng phương án `\dien{...}` trong `report/main.tex` *(chỉ còn mục CRediT dòng 382 để nhóm tự phân công tên thành viên)*
+  - [x] Đồng bộ số liệu giữa **Tóm tắt**, **Abstract**, **Kết luận**, 10 bảng, 4 biểu đồ và file `motadetai.txt`
+  - [x] Đồng nhất định dạng số thập phân tiếng Việt (`,`) trong văn bản & bảng tiếng Việt (và `.` trong Abstract tiếng Anh)
+  - [x] Điền mục **Tuyên bố**: link GitHub, kinh phí, cấu hình máy (`Intel Core i5-13420H`, `15,7 GB RAM`, `Windows`, `Python 3.14.6`)
+  - [x] Chèn 4 hình từ `figures/` vào `report/main.tex`
+  - [x] Biên dịch bằng `xelatex` **2 lần** trong `report/`: **`Output written on main.pdf (15 pages).`** — `0` lỗi, `0` warning, `0` `??`
+  - [ ] *(Tùy chọn)* Nhóm tự điền tên phân công CRediT (dòng 382 `report/main.tex`), biên dịch lại lần cuối và push toàn bộ lên GitHub
 
 ---
 

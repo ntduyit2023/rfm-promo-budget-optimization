@@ -1,0 +1,4 @@
+﻿comparison,mean_delta,ci95_low,ci95_high,win_rate_pct,contains_zero
+Tối ưu và chia đều,3038.05,561.13,5682.4,100.0,False
+Tối ưu và ưu tiên trung thành,2165.65,405.86,4178.6,99.3,False
+Tối ưu và ưu tiên nguy cơ rời bỏ,3369.9,654.93,6231.05,100.0,False

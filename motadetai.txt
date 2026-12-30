@@ -8,10 +8,12 @@ quy trình nối hai bước: chấm điểm RFM để chia khách hàng thành 
 hoạch tuyến tính để phân bổ ngân sách. Mô hình tách riêng khoản ưu đãi trao cho người vốn
 sẽ mua, và dùng giá bóng để đánh giá việc tăng ngân sách. Thực nghiệm trên 1.067.371 dòng
 giao dịch của bộ dữ liệu Online Retail II ước lượng tham số ở giai đoạn trước và kiểm tra ở giai
-đoạn sau. Với ngân sách bằng 2% doanh thu, phương án tối ưu cho lợi nhuận tăng thêm ...., [cao
-hơn/thấp hơn] cách chia đều ....%. Giá bóng của ngân sách là ..... Nhóm nên nhận ưu đãi nhiều
-nhất là ..... Quy trình giúp người phụ trách tiếp thị biến kết quả phân khúc thành kế hoạch chi
-tiêu có căn cứ và biết khi nào nên dừng tăng ngân sách.
+đoạn sau. Với ngân sách bằng 2% doanh thu (29.066,85 GBP), phương án tối ưu cho lợi nhuận
+tăng thêm 4.184,25 GBP (đạt 6.649,71 GBP trên giai đoạn kiểm tra), cao hơn cách chia đều
+288,4% trong mẫu và 140,0% ngoài mẫu. Giá bóng của ngân sách là 0,1339. Nhóm nhận ưu đãi
+nhiều nhất là nhóm bình thường (2.075 khách, mức 5%). Quy trình giúp người phụ trách tiếp thị
+biến kết quả phân khúc thành kế hoạch chi tiêu có căn cứ và biết khi nào nên dừng tăng ngân
+sách.
 
 
 Từ khóa: RFM, phân nhóm khách hàng, quy hoạch tuyến tính, giá bóng, bán lẻ trực tuyến.
@@ -25,7 +27,9 @@ without saying how much to spend on each. We propose a procedure that links RFM 
 five segments with a linear program that allocates the budget. The model isolates the discount
 given to customers who would have bought anyway and uses shadow prices to judge budget
 increases. Using 1,067,371 transaction lines of the public Online Retail II data, parameters are
-estimated in one period and checked in a later one. With a budget of 2% of revenue, the optimal
-plan yields an incremental profit of ...., ....% different from an equal split. The shadow price of
-the budget is ...., and the segment that should receive most incentives is ..... The procedure turns
+estimated in one period and checked in a later one. With a budget of 2% of revenue (29,066.85
+GBP), the optimal plan yields an incremental profit of 4,184.25 GBP (6,649.71 GBP
+out-of-sample), 288.4% higher than an equal split in-sample and 140.0% higher out-of-sample.
+The shadow price of the budget is 0.1339, and the segment receiving the largest number of
+incentives is the regular segment (2,075 customers at the 5% tier). The procedure turns
 segmentation into a justified spending plan and shows when to stop raising the budget.

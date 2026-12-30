@@ -1,0 +1,5 @@
+﻿method,regret_kappa_x0.5,profit_kappa_x0.5,regret_base,profit_base,regret_kappa_x1.5,profit_kappa_x1.5,max_regret
+Chia đều,414.86,-11460.15,3106.92,1077.33,5798.97,13614.81,5798.97
+Ưu tiên trung thành,803.53,-11848.82,2224.6,1959.65,3645.67,15768.11,3645.67
+Ưu tiên nguy cơ rời bỏ,533.67,-11578.95,3438.22,746.03,6342.77,13071.02,6342.77
+Quy hoạch tuyến tính,0.0,-11045.29,0.0,4184.25,0.0,19413.79,0.0
